@@ -1,26 +1,28 @@
 package com.example.myapplication.ui.fragment.onboard
 
+import SharedPreference
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import androidx.viewpager2.widget.ViewPager2
 import com.example.myapplication.R
+import com.example.myapplication.data.model.OnBoardModel
 import com.example.myapplication.databinding.FragmentOnBoardBinding
-import com.example.myapplication.ui.adapter.OnBoardViewPagerAdapter
-import com.example.myapplication.utils.SharedPreference
-import me.relex.circleindicator.CircleIndicator3
 
 class OnBoardFragment : Fragment() {
 
     private val binding by lazy {
         FragmentOnBoardBinding.inflate(layoutInflater)
     }
+
     companion object {
         val sharedPref = SharedPreference()
     }
+
+    private lateinit var adapter: OnBoardAdapter
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -31,47 +33,47 @@ class OnBoardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         checkFirstTime()
-        initialize()
-        setUpListener()
+        adapter =
+            OnBoardAdapter(onBoardList = load(), onSkip = { onSkip() }, onStart = { onStarting() })
+        binding.vpOnBoard.adapter = adapter
+    }
+
+    private fun onSkip() {
+        binding.vpOnBoard.currentItem = 3
+    }
+
+    private fun onStarting() {
+        findNavController().navigate(OnBoardFragmentDirections.actionOnBoardFragmentToNoteFragment())
     }
 
     private fun checkFirstTime() {
-        sharedPref.unit(requireContext())
+        sharedPref.init(requireContext())
         if (!sharedPref.isFirstTime) {
-            val action = OnBoardFragmentDirections.actionOnBoardFragmentToNoteFragmentFragment()
-            findNavController().navigate(action)
-            onDestroyView()
+
+            sharedPref.isFirstTime = false
+
+            findNavController().navigate(
+                OnBoardFragmentDirections.actionOnBoardFragmentToNoteFragment()
+            )
         }
     }
 
-    private fun initialize() = with(binding){
-        viewpager2.adapter = OnBoardViewPagerAdapter(this@OnBoardFragment)
-        indicator.setViewPager(viewpager2)
-    }
-
-    private fun setUpListener() = with(binding.viewpager2) {
-        registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                super.onPageSelected(position)
-                if (position == 2) {
-                    binding.tvSkip.visibility = View.INVISIBLE
-                    binding.btnStart.visibility = View.VISIBLE
-                }else{
-                    binding.tvSkip.visibility = View.VISIBLE
-                    binding.btnStart.visibility = View.GONE
-                    binding.tvSkip.setOnClickListener{
-                        setCurrentItem(currentItem + 2, true)
-                    }
-                }
-            }
-        })
-
-        binding.btnStart.setOnClickListener{
-            if (!sharedPref.isFirstTime){
-                val action = OnBoardFragmentDirections.actionOnBoardFragmentToNoteFragmentFragment()
-                findNavController().navigate(action)
-                sharedPref.isFirstTime = true
-            }
-        }
-    }
+    private fun load(): List<OnBoardModel> =
+        listOf(
+            OnBoardModel(
+                title = "Удобство",
+                desc = "Создавайте заметки в два клика! Записывайте мысли, идеи и важные задачи мгновенно.",
+                gif = R.raw.first_anim
+            ),
+            OnBoardModel(
+                title = "Организация",
+                desc = "Организуйте заметки по папкам и тегам. Легко находите нужную информацию в любое время.",
+                gif = R.raw.second_anim
+            ),
+            OnBoardModel(
+                title = "Синхронизация",
+                desc = "Синхронизация на всех устройствах. Доступ к записям в любое время и в любом месте.",
+                gif = R.raw.third_anim
+            )
+        )
 }
