@@ -1,12 +1,12 @@
 package com.example.myapplication
 
+import SharedPreference
 import android.app.Application
-import com.example.myapplication.utils.SharedPreference
 
-class App: Application() {
+class App : Application() {
     override fun onCreate() {
         super.onCreate()
         val sharedPreferences = SharedPreference()
-        sharedPreferences.unit(this)
+        sharedPreferences.init(this)
     }
 }
